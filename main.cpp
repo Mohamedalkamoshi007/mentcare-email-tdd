@@ -2,7 +2,7 @@
 // الطالب: محمد عبد الناصر
 #include <iostream>
 using namespace std;
-// الدورة 3 (اخضر): اضفنا قواعد النطاق
+// الدورة 4 (اخضر): اضفنا قواعد الجزء المحلي
 bool isValidEmail(const string& email) {
     int at = -1, n = (int)email.size();
     for (int i = 0; i < n; i++) {
@@ -12,6 +12,16 @@ bool isValidEmail(const string& email) {
         }
     }
     if (at <= 0 || at == n - 1) return false;
+    // فحص الجزء المحلي: حروف وارقام و . _ - + فقط، بدون نقطة في اوله او اخره او نقطتين متتاليتين
+    if (at > 64) return false;
+    if (email[0] == '.' || email[at - 1] == '.') return false;
+    for (int i = 0; i < at; i++) {
+        char c = email[i];
+        bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+                  c == '.' || c == '_' || c == '-' || c == '+';
+        if (!ok) return false;
+        if (c == '.' && email[i + 1] == '.') return false;
+    }
     // فحص النطاق: مقاطع بينها نقطة، كل مقطع حروف وارقام و - ولا يبدأ او ينتهي بـ -
     int dots = 0, labelStart = at + 1;
     for (int i = at + 1; i <= n; i++) {
