@@ -37,6 +37,15 @@ int main() {
     check("T4 two @ symbols", "pat@ient@mentcare.org", false);
     check("T5 empty local part", "@mentcare.org", false);
     check("T6 empty domain", "patient@", false);
+    // --- اختبارات الدورة 3 ---
+    check("T7 no dot in domain", "patient@mentcare", false);
+    check("T8 domain starts with dot", "patient@.mentcare.org", false);
+    check("T9 consecutive dots in domain", "patient@mentcare..org", false);
+    check("T10 label starts with dash", "patient@-mentcare.org", false);
+    check("T11 TLD shorter than 2", "patient@mentcare.o", false);
+    check("T12 TLD with digits", "patient@mentcare.o2g", false);
+    check("T13 illegal char in domain", "patient@ment_care.org", false);
+    check("T14 valid subdomain", "dr.salem@mail.hospital.gov.ly", true);
     cout << endl << "Passed: " << passed << "  Failed: " << failed << endl;
     return failed == 0 ? 0 : 1;
 }
