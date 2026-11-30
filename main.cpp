@@ -2,16 +2,36 @@
 // الطالب: محمد عبد الناصر
 #include <iostream>
 using namespace std;
-// الدورة 2 (اخضر): @ واحدة فقط، وقبلها وبعدها نص
+// الدورة 3 (اخضر): اضفنا قواعد النطاق
 bool isValidEmail(const string& email) {
-    int at = -1;
-    for (int i = 0; i < (int)email.size(); i++) {
+    int at = -1, n = (int)email.size();
+    for (int i = 0; i < n; i++) {
         if (email[i] == '@') {
             if (at != -1) return false;
             at = i;
         }
     }
-    if (at <= 0 || at == (int)email.size() - 1) return false;
+    if (at <= 0 || at == n - 1) return false;
+    // فحص النطاق: مقاطع بينها نقطة، كل مقطع حروف وارقام و - ولا يبدأ او ينتهي بـ -
+    int dots = 0, labelStart = at + 1;
+    for (int i = at + 1; i <= n; i++) {
+        if (i == n || email[i] == '.') {
+            if (i == labelStart) return false;
+            if (email[labelStart] == '-' || email[i - 1] == '-') return false;
+            if (i == n) {
+                // الامتداد الاخير: حروف فقط وطوله 2 على الاقل
+                if (dots == 0 || i - labelStart < 2) return false;
+                for (int j = labelStart; j < i; j++)
+                    if (!((email[j] >= 'a' && email[j] <= 'z') || (email[j] >= 'A' && email[j] <= 'Z'))) return false;
+            } else {
+                dots++;
+            }
+            labelStart = i + 1;
+        } else {
+            char c = email[i];
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-')) return false;
+        }
+    }
     return true;
 }
 // دالة الاختبار البسيطة (باستخدام iostream فقط)
