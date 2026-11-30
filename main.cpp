@@ -2,47 +2,71 @@
 // الطالب: محمد عبد الناصر
 #include <iostream>
 using namespace std;
-// الدورة 4 (اخضر): اضفنا قواعد الجزء المحلي
-bool isValidEmail(const string& email) {
-    int at = -1, n = (int)email.size();
-    for (int i = 0; i < n; i++) {
-        if (email[i] == '@') {
-            if (at != -1) return false;
-            at = i;
+// النسخة بعد اعادة التنظيم: نفس السلوك لكن بدوال صغيرة وواضحة
+const int MAX_LOCAL_LENGTH = 64;
+const int MIN_TLD_LENGTH = 2;
+bool isLetter(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+bool isLetterOrDigit(char c) {
+    return isLetter(c) || (c >= '0' && c <= '9');
+}
+bool isLocalChar(char c) {
+    return isLetterOrDigit(c) || c == '.' || c == '_' || c == '-' || c == '+';
+}
+// يبحث عن @ الوحيدة ويرجع مكانها، او -1 اذا لم توجد او وجد اكثر من واحدة
+int findSingleAt(const string& s) {
+    int pos = -1;
+    for (int i = 0; i < (int)s.size(); i++) {
+        if (s[i] == '@') {
+            if (pos != -1) return -1;
+            pos = i;
         }
     }
-    if (at <= 0 || at == n - 1) return false;
-    // فحص الجزء المحلي: حروف وارقام و . _ - + فقط، بدون نقطة في اوله او اخره او نقطتين متتاليتين
-    if (at > 64) return false;
-    if (email[0] == '.' || email[at - 1] == '.') return false;
-    for (int i = 0; i < at; i++) {
-        char c = email[i];
-        bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
-                  c == '.' || c == '_' || c == '-' || c == '+';
-        if (!ok) return false;
-        if (c == '.' && email[i + 1] == '.') return false;
-    }
-    // فحص النطاق: مقاطع بينها نقطة، كل مقطع حروف وارقام و - ولا يبدأ او ينتهي بـ -
-    int dots = 0, labelStart = at + 1;
-    for (int i = at + 1; i <= n; i++) {
-        if (i == n || email[i] == '.') {
-            if (i == labelStart) return false;
-            if (email[labelStart] == '-' || email[i - 1] == '-') return false;
-            if (i == n) {
-                // الامتداد الاخير: حروف فقط وطوله 2 على الاقل
-                if (dots == 0 || i - labelStart < 2) return false;
-                for (int j = labelStart; j < i; j++)
-                    if (!((email[j] >= 'a' && email[j] <= 'z') || (email[j] >= 'A' && email[j] <= 'Z'))) return false;
-            } else {
-                dots++;
-            }
-            labelStart = i + 1;
-        } else {
-            char c = email[i];
-            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-')) return false;
-        }
+    return pos;
+}
+// الجزء المحلي: من 1 الى 64 حرف مسموح، بدون نقطة في اوله او اخره، وبدون نقطتين متتاليتين
+bool isValidLocal(const string& s, int to) {
+    if (to < 1 || to > MAX_LOCAL_LENGTH) return false;
+    if (s[0] == '.' || s[to - 1] == '.') return false;
+    for (int i = 0; i < to; i++) {
+        if (!isLocalChar(s[i])) return false;
+        if (s[i] == '.' && s[i + 1] == '.') return false;
     }
     return true;
+}
+// مقطع واحد من النطاق: حروف وارقام و - ولا يبدأ او ينتهي بـ -
+bool isValidLabel(const string& s, int from, int to) {
+    if (from >= to) return false;
+    if (s[from] == '-' || s[to - 1] == '-') return false;
+    for (int i = from; i < to; i++)
+        if (!isLetterOrDigit(s[i]) && s[i] != '-') return false;
+    return true;
+}
+// الامتداد الاخير: حروف فقط وطوله 2 على الاقل
+bool isValidTld(const string& s, int from, int to) {
+    if (to - from < MIN_TLD_LENGTH) return false;
+    for (int i = from; i < to; i++)
+        if (!isLetter(s[i])) return false;
+    return true;
+}
+// النطاق: مقطعان على الاقل بينهما نقطة
+bool isValidDomain(const string& s, int from) {
+    int n = (int)s.size(), labelStart = from, labels = 0;
+    for (int i = from; i <= n; i++) {
+        if (i == n || s[i] == '.') {
+            if (!isValidLabel(s, labelStart, i)) return false;
+            labels++;
+            if (i == n) return labels >= 2 && isValidTld(s, labelStart, n);
+            labelStart = i + 1;
+        }
+    }
+    return false;
+}
+bool isValidEmail(const string& email) {
+    int at = findSingleAt(email);
+    if (at == -1) return false;
+    return isValidLocal(email, at) && isValidDomain(email, at + 1);   // الجزء المحلي ثم النطاق
 }
 // دالة الاختبار البسيطة (باستخدام iostream فقط)
 int passed = 0, failed = 0;
