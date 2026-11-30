@@ -2,9 +2,10 @@
 // الطالب: محمد عبد الناصر
 #include <iostream>
 using namespace std;
-// الدورة 1 (احمر): الدالة لم تنفذ بعد
+// الدورة 1 (اخضر): ابسط حل: البريد يجب ان يحتوي على @
 bool isValidEmail(const string& email) {
-    (void)email;
+    for (int i = 0; i < (int)email.size(); i++)
+        if (email[i] == '@') return true;
     return false;
 }
 // دالة الاختبار البسيطة (باستخدام iostream فقط)
