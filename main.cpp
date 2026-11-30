@@ -2,11 +2,17 @@
 // الطالب: محمد عبد الناصر
 #include <iostream>
 using namespace std;
-// الدورة 1 (اخضر): ابسط حل: البريد يجب ان يحتوي على @
+// الدورة 2 (اخضر): @ واحدة فقط، وقبلها وبعدها نص
 bool isValidEmail(const string& email) {
-    for (int i = 0; i < (int)email.size(); i++)
-        if (email[i] == '@') return true;
-    return false;
+    int at = -1;
+    for (int i = 0; i < (int)email.size(); i++) {
+        if (email[i] == '@') {
+            if (at != -1) return false;
+            at = i;
+        }
+    }
+    if (at <= 0 || at == (int)email.size() - 1) return false;
+    return true;
 }
 // دالة الاختبار البسيطة (باستخدام iostream فقط)
 int passed = 0, failed = 0;
