@@ -27,6 +27,10 @@ int main() {
     check("T1 valid simple email", "patient@mentcare.org", true);
     check("T2 empty string", "", false);
     check("T3 missing @", "patient.mentcare.org", false);
+    // --- اختبارات الدورة 2 ---
+    check("T4 two @ symbols", "pat@ient@mentcare.org", false);
+    check("T5 empty local part", "@mentcare.org", false);
+    check("T6 empty domain", "patient@", false);
     cout << endl << "Passed: " << passed << "  Failed: " << failed << endl;
     return failed == 0 ? 0 : 1;
 }
