@@ -66,6 +66,14 @@ int main() {
     check("T12 TLD with digits", "patient@mentcare.o2g", false);
     check("T13 illegal char in domain", "patient@ment_care.org", false);
     check("T14 valid subdomain", "dr.salem@mail.hospital.gov.ly", true);
+    // --- اختبارات الدورة 4 ---
+    check("T15 space in address", "ali ahmed@mentcare.org", false);
+    check("T16 illegal char #", "pat#ient@mentcare.org", false);
+    check("T17 local starts with dot", ".patient@mentcare.org", false);
+    check("T18 local ends with dot", "patient.@mentcare.org", false);
+    check("T19 consecutive dots in local", "pat..ient@mentcare.org", false);
+    check("T20 local longer than 64", string(65, 'a') + "@mentcare.org", false);
+    check("T21 valid complex email", "nurse_01+duty@health-center.com", true);
     cout << endl << "Passed: " << passed << "  Failed: " << failed << endl;
     return failed == 0 ? 0 : 1;
 }
